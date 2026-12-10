@@ -58,10 +58,10 @@ export function GrandmaPhone({ onEvent }: { onEvent: (e: Omit<DemoEvent, "id">) 
         setClient(client);
         const [{ data: p }, { data: m }] = await Promise.all([
           client.from("profiles").select("*").eq("id", userId).single<Profile>(),
-          client.from("messages").select("*").eq("senior_id", userId).order("created_at").limit(50),
+          client.from("messages").select("*").eq("senior_id", userId).order("created_at", { ascending: false }).limit(50),
         ]);
         setProfile(p);
-        setMessages((m as Message[]) ?? []);
+        setMessages(((m as Message[]) ?? []).reverse());
         if (cancelled) return;
         channel = client
           .channel(`demo-grandma-${userId}-${crypto.randomUUID()}`)

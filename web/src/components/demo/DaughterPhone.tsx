@@ -71,10 +71,10 @@ export function DaughterPhone({ onEvent }: { onEvent: (e: Omit<DemoEvent, "id">)
         const weekAgo = new Date(startOfDay(Date.now()) - 6 * DAY_MS).toISOString();
         const [{ data: ci }, { data: msgs }] = await Promise.all([
           client.from("check_ins").select("*").eq("senior_id", senior.id).gte("created_at", weekAgo).order("created_at", { ascending: false }),
-          client.from("messages").select("*").eq("senior_id", senior.id).order("created_at").limit(50),
+          client.from("messages").select("*").eq("senior_id", senior.id).order("created_at", { ascending: false }).limit(50),
         ]);
         setCheckIns((ci as CheckIn[]) ?? []);
-        setMessages((msgs as Message[]) ?? []);
+        setMessages(((msgs as Message[]) ?? []).reverse());
         await loadAlerts(client, userId);
 
         if (cancelled) return;
