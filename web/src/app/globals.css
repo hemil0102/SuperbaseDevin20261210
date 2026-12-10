@@ -1,0 +1,25 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+}
+
+@keyframes wire-right {
+  from { left: 0; }
+  to { left: 100%; }
+}
+
+@keyframes wire-left {
+  from { left: 100%; }
+  to { left: 0; }
+}
+
+@keyframes pop {
+  from { transform: scale(0.9); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+@keyframes fill {
+  from { width: 0; }
+  to { width: 100%; }
+}
