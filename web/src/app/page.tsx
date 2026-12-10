@@ -26,8 +26,13 @@ export default function DemoPage() {
     if (p) {
       const { yellowAt, redAt } = deadlines(p);
       const minutes = Math.max(1, Math.ceil(((level === "yellow" ? yellowAt : redAt) - Date.now()) / 60_000));
-      await client.rpc("demo_skip_time", { p_minutes: minutes });
-      addEvent({ text: `⏩ Time skipped ${Math.round(minutes / 60)}h, no check-in`, to: "daughter" });
+      const { error } = await client.rpc("demo_skip_time", { p_minutes: minutes });
+      if (error) {
+        addEvent({ text: `⚠️ Time skip failed: ${error.message}`, to: "daughter" });
+      } else {
+        await client.rpc("evaluate_check_ins");
+        addEvent({ text: `⏩ Time skipped ${Math.round(minutes / 60)}h, no check-in`, to: "daughter" });
+      }
     }
     setBusy(false);
   }
