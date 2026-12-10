@@ -14,7 +14,7 @@ export function Header({ name, role }: { name?: string; role?: string }) {
           <span className="h-3 w-3 rounded-full bg-yellow-400" />
           <span className="h-3 w-3 rounded-full bg-green-500" />
         </span>
-        CheckIn Light
+        Dolbom
       </Link>
       {name !== undefined && (
         <div className="flex items-center gap-4 text-sm">

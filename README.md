@@ -1,8 +1,8 @@
-# CheckIn Light
+# Dolbom
 
 **One tap a day keeps seniors living alone connected to the people who care.**
 
-Every year, thousands of older people living alone die unnoticed for days or weeks. CheckIn Light is a daily
+Every year, thousands of older people living alone die unnoticed for days or weeks. Dolbom is a daily
 check-in safety net built on Supabase: a senior taps one big "I'm OK" button, and if they go silent their family,
 then nearby volunteer neighbors, are alerted within minutes.
 
@@ -71,7 +71,7 @@ select vault.create_secret('<service-role-key>', 'service_role_key');
 
 ```bash
 supabase secrets set RESEND_API_KEY=<key> APP_URL=<deployed app url> \
-  ALERT_FROM_EMAIL="CheckIn Light <alerts@your-verified-domain.com>"
+  ALERT_FROM_EMAIL="Dolbom <alerts@your-verified-domain.com>"
 ```
 
 `ALERT_FROM_EMAIL` must use a domain verified in Resend; the default test sender only delivers to your own Resend account email.
@@ -80,11 +80,17 @@ Without these, alerts still appear live in the app.
 
 ## Demo script
 
-1. Sign up as a **senior** ("Grandma Kim") and pick the **Demo (1 min + 1 min)** preset. Note the invite code.
-2. In another browser, sign up as a **guardian** ("Daughter Jiwon") and link the senior with the invite code.
-3. In a third browser, sign up as a guardian, tick **I'm willing to help nearby seniors** and share your location
-   (the senior shares theirs too).
-4. Wait: after 1 minute the light turns **yellow** and the family is alerted; after 2 minutes it turns **red**
-   and the nearby volunteer is alerted too.
-5. The volunteer taps **I'll check on them**; the family sees who is going.
-6. The senior taps **I'm OK**: the light turns green everywhere and the alerts resolve.
+Open the web app's home page: it shows **Grandma's phone on the left and her daughter Jiwon's phone on the right**,
+already signed in with the demo accounts, plus a live feed of the Supabase Realtime events flowing between them.
+
+1. **Grandma taps I'm OK.** Jiwon's phone shows "Mom checked in today", the weekly check-in strip and the activity timeline.
+2. **Trot Time.** Grandma's daily music card glows at her music time (3:00 PM). Tapping a song plays a trot video on
+   YouTube and shows up on Jiwon's timeline as "Listened to trot music".
+3. **Warm messages.** Grandma sends one-tap replies ("I love you", "I ate well"); Jiwon replies, and her message pops up
+   on Grandma's phone.
+4. **Escalation.** Use the presenter control **Skip a day with no check-in**: the light turns yellow and Jiwon is alerted.
+   **Skip to no response** turns it red and nearby volunteers are alerted. Jiwon taps **I'll check on her**.
+5. **Recovery.** Grandma taps **I'm OK** and everything turns green again.
+
+The time skip calls `demo_skip_time()`, which only moves the calling senior's own last check-in back.
+The full app (sign up, invite codes, volunteers) is at `/login`.

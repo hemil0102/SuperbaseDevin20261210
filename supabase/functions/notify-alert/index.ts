@@ -50,7 +50,7 @@ Deno.serve(async (req) => {
     method: "POST",
     headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      from: Deno.env.get("ALERT_FROM_EMAIL") ?? "CheckIn Light <onboarding@resend.dev>",
+      from: Deno.env.get("ALERT_FROM_EMAIL") ?? "Dolbom <onboarding@resend.dev>",
       to: email,
       subject,
       text: body,

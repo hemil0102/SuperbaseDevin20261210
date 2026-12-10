@@ -13,6 +13,7 @@ export type Profile = {
   last_check_in_at: string;
   status: Light;
   location: unknown | null;
+  music_time: string;
 };
 
 export type Alert = {
@@ -30,5 +31,20 @@ export type AlertRecipient = {
   alert_id: number;
   user_id: string;
   reason: "family" | "neighbor" | "volunteer";
+  created_at: string;
+};
+
+export type Message = {
+  id: number;
+  senior_id: string;
+  sender_id: string;
+  body: string;
+  created_at: string;
+};
+
+export type CheckIn = {
+  id: number;
+  senior_id: string;
+  note: string | null;
   created_at: string;
 };

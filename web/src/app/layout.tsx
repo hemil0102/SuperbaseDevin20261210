@@ -8,7 +8,7 @@ const geistSans = Geist({
 });
 
 export const metadata: Metadata = {
-  title: "CheckIn Light",
+  title: "Dolbom",
   description: "One tap a day keeps seniors living alone connected to family and neighbors.",
 };
 
