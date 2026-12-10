@@ -94,3 +94,7 @@ already signed in with the demo accounts, plus a live feed of the Supabase Realt
 
 The time skip calls `demo_skip_time()`, which only moves the calling senior's own last check-in back.
 The full app (sign up, invite codes, volunteers) is at `/login`.
+
+On a fresh project, create the two demo accounts once at `/login` before opening the homepage
+(password `CheckInDemo2026!` for both): sign up `grandma.kim@checkinlight.demo` as a senior, then sign up
+`jiwon@checkinlight.demo` as a guardian and link Grandma with her invite code.
