@@ -8,6 +8,9 @@ const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPAB
 const appUrl = Deno.env.get("APP_URL") ?? "http://localhost:3000";
 
 Deno.serve(async (req) => {
+  if (req.headers.get("Authorization") !== `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}`) {
+    return Response.json({ error: "Forbidden" }, { status: 403 });
+  }
   const { alert_id, user_id, reason } = (await req.json()) as Payload;
 
   const { data: alert, error } = await supabase
