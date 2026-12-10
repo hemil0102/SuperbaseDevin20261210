@@ -112,7 +112,7 @@ export default function SeniorPage() {
           <div className="rounded-2xl border border-neutral-200 bg-white p-5">
             <h2 className="font-semibold">Invite your family</h2>
             <p className="mt-1 text-sm text-neutral-600">Share this code so they can look out for you.</p>
-            <p className="mt-3 font-mono text-4xl font-bold tracking-widest">{profile.invite_code}</p>
+            <p className="mt-3 font-mono text-3xl font-bold tracking-widest">{profile.invite_code}</p>
             <ul className="mt-3 text-sm text-neutral-600">
               {guardians.length === 0 && <li>No one linked yet.</li>}
               {guardians.map((g, i) => (
