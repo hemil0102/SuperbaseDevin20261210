@@ -273,6 +273,9 @@ function GiftOverlay({ gift, onWatch, onClose }: { gift: Gift; onWatch: () => vo
           <img src={thumbnail(gift.videoId)} alt="Trot video" className="mt-2 w-full rounded-2xl" />
           <p className="mt-3 animate-pulse rounded-2xl bg-fuchsia-500 py-3 text-center text-xl font-black text-white">▶ Tap to watch</p>
         </button>
+        <button onClick={onClose} className="mt-4 rounded-2xl bg-white/20 px-6 py-2 text-base font-bold">
+          Later
+        </button>
       </div>
     );
   }
