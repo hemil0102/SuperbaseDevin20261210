@@ -70,8 +70,11 @@ select vault.create_secret('<service-role-key>', 'service_role_key');
 ```
 
 ```bash
-supabase secrets set RESEND_API_KEY=<key> APP_URL=<deployed app url>
+supabase secrets set RESEND_API_KEY=<key> APP_URL=<deployed app url> \
+  ALERT_FROM_EMAIL="CheckIn Light <alerts@your-verified-domain.com>"
 ```
+
+`ALERT_FROM_EMAIL` must use a domain verified in Resend; the default test sender only delivers to your own Resend account email.
 
 Without these, alerts still appear live in the app.
 
