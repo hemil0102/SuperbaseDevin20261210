@@ -28,5 +28,5 @@ supabase link --project-ref <project-ref>
 ```bash
 supabase migration new <name>   # creates supabase/migrations/<timestamp>_<name>.sql
 supabase db reset               # re-apply migrations + seed locally
-supabase db push                # apply migrations to the linked project
+supabase db push --remote       # apply migrations to the linked project
 ```
