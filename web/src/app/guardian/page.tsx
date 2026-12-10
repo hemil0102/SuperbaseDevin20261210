@@ -10,7 +10,7 @@ import type { Alert, AlertRecipient, Profile } from "@/lib/types";
 
 type Senior = Profile & { relation: string };
 type AlertRow = AlertRecipient & {
-  alert: Alert & { senior: { full_name: string } | null; acker: { full_name: string } | null };
+  alert: Alert & { senior: { full_name: string; lat: number | null; lng: number | null } | null; acker: { full_name: string } | null };
 };
 
 export default function GuardianPage() {
@@ -35,7 +35,7 @@ export default function GuardianPage() {
     const { data } = await supabase
       .from("alert_recipients")
       .select(
-        "*, alert:alerts(*, senior:profiles!alerts_senior_id_fkey(full_name), acker:profiles!alerts_acknowledged_by_fkey(full_name))",
+        "*, alert:alerts(*, senior:profiles!alerts_senior_id_fkey(full_name, lat, lng), acker:profiles!alerts_acknowledged_by_fkey(full_name))",
       )
       .eq("user_id", uid)
       .order("created_at", { ascending: false })
@@ -143,6 +143,19 @@ export default function GuardianPage() {
                     <p className="text-sm text-neutral-600">
                       {timeAgo(alert.created_at, now)} - you were notified as{" "}
                       {reason === "volunteer" ? "a nearby volunteer" : `their ${reason}`}
+                      {alert.senior?.lat != null && alert.senior.lng != null && (
+                        <>
+                          {" - "}
+                          <a
+                            href={`https://www.google.com/maps/search/?api=1&query=${alert.senior.lat},${alert.senior.lng}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="font-semibold underline"
+                          >
+                            Open map
+                          </a>
+                        </>
+                      )}
                     </p>
                   </div>
                   {alert.status === "acknowledged" ? (
