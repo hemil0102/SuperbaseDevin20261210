@@ -6,7 +6,7 @@ import { DaughterPhone } from "@/components/demo/DaughterPhone";
 import { GrandmaPhone } from "@/components/demo/GrandmaPhone";
 import { DaughterArt, GrandmaArt } from "@/components/demo/Illustrations";
 import { PhoneFrame } from "@/components/demo/PhoneFrame";
-import { demoClient, type DemoEvent } from "@/lib/demo";
+import { demoClient, sendTrotSong, type DemoEvent } from "@/lib/demo";
 import { deadlines } from "@/lib/time";
 import type { Profile } from "@/lib/types";
 
@@ -17,6 +17,17 @@ export default function DemoPage() {
   const addEvent = useCallback((e: Omit<DemoEvent, "id">) => {
     setEvents((list) => [{ ...e, id: Date.now() + Math.random() }, ...list].slice(0, 8));
   }, []);
+
+  async function sendTrot() {
+    setBusy(true);
+    try {
+      await sendTrotSong();
+      addEvent({ text: "🎵 Jiwon sent Mom a trot song", to: "grandma" });
+    } catch (e) {
+      addEvent({ text: `⚠️ ${(e as Error).message}`, to: "grandma" });
+    }
+    setBusy(false);
+  }
 
   async function skipTo(level: "yellow" | "red") {
     setBusy(true);
@@ -39,17 +50,55 @@ export default function DemoPage() {
 
   return (
     <main className="min-h-screen bg-gradient-to-br from-amber-50 via-rose-50 to-sky-100">
-      <header className="flex items-center justify-between px-8 py-5">
-        <div className="flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-rose-500 text-2xl shadow">🏡</span>
-          <div>
-            <p className="text-2xl font-black tracking-tight">Dolbom</p>
-            <p className="text-sm text-neutral-600">돌봄 · care that reaches across the distance</p>
+      <header className="mx-auto max-w-7xl px-6 pt-8 pb-6">
+        <div className="flex items-start justify-between gap-6">
+          <div className="flex items-center gap-5">
+            <span className="flex h-24 w-24 shrink-0 items-center justify-center rounded-[2rem] bg-gradient-to-br from-rose-400 to-orange-400 text-6xl shadow-xl">
+              🏡
+            </span>
+            <div>
+              <h1 className="text-6xl font-black tracking-tight">
+                Dolbom <span className="text-4xl font-bold text-rose-400">돌봄</span>
+              </h1>
+              <p className="mt-1 text-2xl font-semibold text-neutral-700">
+                Nobody should be alone when something goes wrong.
+              </p>
+            </div>
           </div>
+          <Link href="/login" className="shrink-0 rounded-full border border-neutral-300 bg-white px-4 py-2 text-sm font-semibold hover:bg-neutral-50">
+            Open the full app →
+          </Link>
         </div>
-        <Link href="/login" className="rounded-full border border-neutral-300 bg-white px-4 py-2 text-sm font-semibold hover:bg-neutral-50">
-          Open the full app →
-        </Link>
+
+        <div className="mt-6 grid gap-4 md:grid-cols-3">
+          <WhyCard
+            icon="😔"
+            title="The problem"
+            text="Millions of seniors live alone. When they fall or get sick, days can pass before anyone notices."
+            tone="from-slate-100 to-slate-200"
+          />
+          <WhyCard
+            icon="💌"
+            title="The idea"
+            text="One big “I'm OK” button a day, or simply watching a trot song sent by family, tells loved ones she's fine."
+            tone="from-rose-100 to-orange-100"
+          />
+          <WhyCard
+            icon="🚦"
+            title="The safety net"
+            text="No signal? The light turns yellow and family is alerted, then red and nearby volunteer neighbors are called."
+            tone="from-green-100 to-emerald-100"
+          />
+        </div>
+
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-sm">
+          <span className="font-bold text-neutral-500">Built with Supabase:</span>
+          {["🔐 Auth", "🐘 Postgres + RLS", "⚡ Realtime", "📍 PostGIS", "⏱️ pg_cron", "📨 Edge Functions"].map((b) => (
+            <span key={b} className="rounded-full bg-white px-3 py-1 font-semibold shadow-sm">
+              {b}
+            </span>
+          ))}
+        </div>
       </header>
 
       <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-6 px-6 pb-10 xl:grid-cols-[1fr_260px_1fr]">
@@ -82,17 +131,36 @@ export default function DemoPage() {
         </section>
       </div>
 
-      <footer className="sticky bottom-0 flex flex-wrap items-center justify-center gap-3 border-t border-neutral-200 bg-white/90 px-6 py-3 backdrop-blur">
+      <footer className="sticky bottom-0 z-40 flex flex-wrap items-center justify-center gap-3 border-t border-neutral-200 bg-white/90 px-6 py-3 backdrop-blur">
         <span className="text-sm font-semibold text-neutral-500">Presenter controls:</span>
+        <button
+          disabled={busy}
+          onClick={sendTrot}
+          className="rounded-full bg-gradient-to-r from-fuchsia-500 to-orange-400 px-5 py-2.5 text-base font-extrabold text-white shadow-lg disabled:opacity-50"
+        >
+          🎵 Jiwon sends Mom a trot song
+        </button>
         <button disabled={busy} onClick={() => skipTo("yellow")} className="rounded-full bg-yellow-400 px-4 py-2 text-sm font-bold disabled:opacity-50">
           ⏩ Skip a day with no check-in
         </button>
         <button disabled={busy} onClick={() => skipTo("red")} className="rounded-full bg-red-500 px-4 py-2 text-sm font-bold text-white disabled:opacity-50">
           ⏩⏩ Skip to no response
         </button>
-        <span className="text-sm text-neutral-500">Then tap <b>I&apos;m OK</b> on Grandma&apos;s phone to turn it green again.</span>
+        <span className="text-sm text-neutral-500">Grandma taps the alert, watches, and Jiwon gets an automatic OK.</span>
       </footer>
     </main>
+  );
+}
+
+function WhyCard({ icon, title, text, tone }: { icon: string; title: string; text: string; tone: string }) {
+  return (
+    <div className={`flex items-start gap-4 rounded-3xl bg-gradient-to-br ${tone} p-5 shadow-sm`}>
+      <span className="text-5xl">{icon}</span>
+      <div>
+        <p className="text-xl font-black">{title}</p>
+        <p className="mt-1 text-base leading-snug text-neutral-700">{text}</p>
+      </div>
+    </div>
   );
 }
 

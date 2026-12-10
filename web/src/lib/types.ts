@@ -39,6 +39,7 @@ export type Message = {
   senior_id: string;
   sender_id: string;
   body: string;
+  video_id: string | null;
   created_at: string;
 };
 

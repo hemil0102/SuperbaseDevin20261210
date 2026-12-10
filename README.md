@@ -84,13 +84,16 @@ Open the web app's home page: it shows **Grandma's phone on the left and her dau
 already signed in with the demo accounts, plus a live feed of the Supabase Realtime events flowing between them.
 
 1. **Grandma taps I'm OK.** Jiwon's phone shows "Mom checked in today", the weekly check-in strip and the activity timeline.
-2. **Trot Time.** Grandma's daily music card glows at her music time (3:00 PM). Tapping a song plays a trot video on
+2. **A trot song from Jiwon.** Press the presenter button **Jiwon sends Mom a trot song** (or the same button on
+   Jiwon's phone). Grandma's phone rings with a notification; she taps it and the YouTube video plays. After a few
+   seconds of watching she is checked in automatically, and Jiwon's phone shows **Mom is OK!**
+3. **Trot Time.** Grandma's daily music card glows at her music time (3:00 PM). Tapping a song plays a trot video on
    YouTube and shows up on Jiwon's timeline as "Listened to trot music".
-3. **Warm messages.** Grandma sends one-tap replies ("I love you", "I ate well"); Jiwon replies, and her message pops up
+4. **Warm messages.** Grandma sends one-tap replies ("I love you", "I ate well"); Jiwon replies, and her message pops up
    on Grandma's phone.
-4. **Escalation.** Use the presenter control **Skip a day with no check-in**: the light turns yellow and Jiwon is alerted.
+5. **Escalation.** Use the presenter control **Skip a day with no check-in**: the light turns yellow and Jiwon is alerted.
    **Skip to no response** turns it red and nearby volunteers are alerted. Jiwon taps **I'll check on her**.
-5. **Recovery.** Grandma taps **I'm OK** and everything turns green again.
+6. **Recovery.** Grandma taps **I'm OK** and everything turns green again.
 
 The time skip calls `demo_skip_time()`, which only moves the calling senior's own last check-in back.
 The full app (sign up, invite codes, volunteers) is at `/login`.

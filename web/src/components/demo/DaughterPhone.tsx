@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { TrafficLight } from "@/components/TrafficLight";
 import { useNow } from "@/lib/hooks";
-import { demoSignIn, type DemoEvent } from "@/lib/demo";
+import { demoSignIn, sendTrotSong, thumbnail, type DemoEvent } from "@/lib/demo";
 import { timeAgo } from "@/lib/time";
 import type { Alert, CheckIn, Message, Profile } from "@/lib/types";
 
@@ -31,8 +31,10 @@ export function DaughterPhone({ onEvent }: { onEvent: (e: Omit<DemoEvent, "id">)
   const [messages, setMessages] = useState<Message[]>([]);
   const [alerts, setAlerts] = useState<AlertRow[]>([]);
   const [draft, setDraft] = useState("");
+  const [celebrate, setCelebrate] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const chatBox = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLDivElement>(null);
   const onEventRef = useRef(onEvent);
   const lastStatus = useRef<Profile["status"] | null>(null);
   useEffect(() => {
@@ -88,9 +90,15 @@ export function DaughterPhone({ onEvent }: { onEvent: (e: Omit<DemoEvent, "id">)
             lastStatus.current = next.status;
             setMom((prev) => (prev ? { ...prev, ...next } : prev));
           })
-          .on("postgres_changes", { event: "INSERT", schema: "public", table: "check_ins", filter: `senior_id=eq.${senior.id}` }, (payload) =>
-            setCheckIns((list) => [payload.new as CheckIn, ...list]),
-          )
+          .on("postgres_changes", { event: "INSERT", schema: "public", table: "check_ins", filter: `senior_id=eq.${senior.id}` }, (payload) => {
+            const ci = payload.new as CheckIn;
+            setCheckIns((list) => [ci, ...list]);
+            if (ci.note === "trot") {
+              setCelebrate(true);
+              setTimeout(() => setCelebrate(false), 7000);
+              root.current?.parentElement?.scrollTo({ top: 0, behavior: "smooth" });
+            }
+          })
           .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter: `senior_id=eq.${senior.id}` }, (payload) =>
             setMessages((list) => (list.some((x) => x.id === payload.new.id) ? list : [...list, payload.new as Message])),
           )
@@ -152,7 +160,14 @@ export function DaughterPhone({ onEvent }: { onEvent: (e: Omit<DemoEvent, "id">)
   const openAlert = alerts[0]?.alert;
 
   return (
-    <div className="flex flex-col gap-4 bg-gradient-to-b from-sky-50 to-white px-5 pb-6 pt-12">
+    <div ref={root} className="flex flex-col gap-4 bg-gradient-to-b from-sky-50 to-white px-5 pb-6 pt-12">
+      {celebrate && (
+        <div className="sticky top-8 z-20 -mb-2 animate-[pop_0.4s_ease-out] rounded-3xl bg-green-500 p-4 text-center text-white shadow-2xl ring-4 ring-green-200">
+          <p className="text-4xl">✅🎵💚</p>
+          <p className="text-2xl font-black">Mom is OK!</p>
+          <p className="text-sm font-semibold">She&apos;s watching the trot song you sent. Checked in automatically.</p>
+        </div>
+      )}
       <div className="flex items-center justify-between">
         <div>
           <p className="text-sm text-neutral-500">Hi Jiwon 👋</p>
@@ -226,7 +241,7 @@ export function DaughterPhone({ onEvent }: { onEvent: (e: Omit<DemoEvent, "id">)
               <span className={`flex h-8 w-8 items-center justify-center rounded-full ${c.note === "trot" ? "bg-fuchsia-100" : "bg-green-100"}`}>
                 {c.note === "trot" ? "🎵" : "✅"}
               </span>
-              <span className="flex-1 font-medium">{c.note === "trot" ? "Listened to trot music" : "Tapped I'm OK"}</span>
+              <span className="flex-1 font-medium">{c.note === "trot" ? "Watched trot · auto OK" : "Tapped I'm OK"}</span>
               <span className="text-neutral-500">{clock(c.created_at)}</span>
             </li>
           ))}
@@ -242,10 +257,27 @@ export function DaughterPhone({ onEvent }: { onEvent: (e: Omit<DemoEvent, "id">)
               <div key={m.id} className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm ${mine ? "self-end bg-sky-500 text-white" : "self-start bg-amber-100"}`}>
                 {!mine && <span className="block text-xs font-bold text-amber-700">Mom 👵</span>}
                 {m.body}
+                {m.video_id && (
+                  // eslint-disable-next-line @next/next/no-img-element -- YouTube thumbnail
+                  <img src={thumbnail(m.video_id)} alt="Trot video" className="mt-1 w-full rounded-xl" />
+                )}
               </div>
             );
           })}
         </div>
+        <button
+          onClick={async () => {
+            try {
+              await sendTrotSong();
+              onEvent({ text: "🎵 Jiwon sent Mom a trot song", to: "grandma" });
+            } catch (e) {
+              setError((e as Error).message);
+            }
+          }}
+          className="mt-2 w-full rounded-2xl bg-gradient-to-r from-fuchsia-500 to-orange-400 py-2.5 text-sm font-extrabold text-white"
+        >
+          🎵 Send Mom a trot song
+        </button>
         <div className="mt-2 flex flex-wrap gap-1.5">
           {QUICK.map((q) => (
             <button key={q} onClick={() => send(q)} className="rounded-full bg-sky-100 px-2.5 py-1 text-xs font-semibold text-sky-800">
